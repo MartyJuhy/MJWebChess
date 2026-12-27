@@ -143,4 +143,15 @@ footer a { color: var(--accent); }
 .choice svg { width: 44px; height: 44px; }
 .choice:has(input:checked) { border-color: var(--accent); }
 .choice:has(input:focus-visible) { outline: 2px solid var(--text); }
+.author {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  margin-bottom: -16px;
+  font-size: 0.8rem;
+  opacity: 0.85;
+}
+.author svg { width: 28px; height: 28px; }
 .muted { opacity: 0.7; font-size: 0.9rem; }
