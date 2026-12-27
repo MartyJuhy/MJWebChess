@@ -146,7 +146,12 @@ export function App() {
                 legend={t.difficulty}
                 value={level}
                 onChange={setLevel}
-                options={LEVELS.map((_, i) => ({ value: i, label: t.levels[i], icon: levelIcons[i] }))}
+                options={LEVELS.map((_, i) => ({
+                  value: i,
+                  label: t.levels[i],
+                  note: i === LEVELS.length - 1 ? t.grandmaster : undefined,
+                  icon: levelIcons[i],
+                }))}
               />
               <label>
                 {t.playAs}

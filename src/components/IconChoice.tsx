@@ -2,7 +2,7 @@ import type { JSX } from 'react';
 
 interface Props<T extends string | number> {
   legend: string;
-  options: { value: T; label: string; icon: JSX.Element }[];
+  options: { value: T; label: string; note?: string; icon: JSX.Element }[];
   value: T;
   onChange: (value: T) => void;
 }
@@ -17,6 +17,7 @@ export function IconChoice<T extends string | number>({ legend, options, value, 
           <input type="radio" name={legend} checked={option.value === value} onChange={() => onChange(option.value)} />
           {option.icon}
           <span>{option.label}</span>
+          {option.note && <small>{option.note}</small>}
         </label>
       ))}
     </fieldset>
