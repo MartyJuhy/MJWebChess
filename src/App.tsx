@@ -100,6 +100,18 @@ export function App() {
 
   return (
     <main>
+      <header className="author">
+        {/* monogram MJ s korunkou */}
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect width="32" height="32" rx="7" fill="var(--accent)" />
+          <path d="M8 11L7 4l5 3.500L16 3l4 4.500L25 4l-1 7z" fill="#1f1b18" />
+          <text x="16" y="26" textAnchor="middle" fontSize="13" fontWeight="800" fill="#1f1b18">
+            MJ
+          </text>
+        </svg>
+        <span>© 2026 Created by Martin Juhasz</span>
+      </header>
+
       <div>
         <h1>MJWebChess</h1>
         <Board
