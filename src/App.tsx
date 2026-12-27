@@ -90,7 +90,7 @@ export function App() {
   return (
     <main>
       <div>
-        <h1>mjchess</h1>
+        <h1>MJWebChess</h1>
         <Board
           chess={chess}
           orientation={orientation}

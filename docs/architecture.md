@@ -1,8 +1,8 @@
-# mjchess architecture
+# MJWebChess architecture
 
 English | [Čeština](architecture.cs.md)
 
-mjchess is a static SPA (Vite, React, TypeScript). It has no server of its own: the rules and the
+MJWebChess is a static SPA (Vite, React, TypeScript). It has no server of its own: the rules and the
 chess engine run in the browser; Firebase is used only for sign-in, user data and hosting.
 
 ## Overview

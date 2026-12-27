@@ -1,8 +1,8 @@
-# Architektura mjchess
+# Architektura MJWebChess
 
 [English](architecture.md) | Čeština
 
-mjchess je statická SPA (Vite, React, TypeScript). Vlastní server nemá: pravidla i šachový engine
+MJWebChess je statická SPA (Vite, React, TypeScript). Vlastní server nemá: pravidla i šachový engine
 běží v prohlížeči, Firebase slouží jen pro přihlášení, data uživatele a hosting.
 
 ## Přehled

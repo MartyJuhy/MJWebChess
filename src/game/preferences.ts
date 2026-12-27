@@ -8,7 +8,7 @@ export interface Preferences {
 }
 
 export const DEFAULTS: Preferences = { theme: 'wood', pieceSet: 'classic', language: 'en' };
-const KEY = 'mjchess.preferences';
+const KEY = 'mjwebchess.preferences';
 
 export function loadLocal(): Preferences {
   try {
