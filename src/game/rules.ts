@@ -26,6 +26,12 @@ export function status(chess: Chess): keyof Messages['status'] {
   return chess.inCheck() ? `check${side}` : `turn${side}`;
 }
 
+/** Náhodný legální tah v zápisu UCI (např. "e7e8q"). `random` vrací číslo z <0, 1). */
+export function randomMove(chess: Chess, random: () => number = Math.random): string {
+  const moves = chess.moves({ verbose: true });
+  return moves[Math.floor(random() * moves.length)].lan;
+}
+
 export function result(chess: Chess): string {
   if (chess.isCheckmate()) return chess.turn() === 'w' ? '0-1' : '1-0';
   return chess.isGameOver() ? '1/2-1/2' : '*';

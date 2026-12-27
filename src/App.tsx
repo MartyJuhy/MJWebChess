@@ -2,9 +2,11 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PieceSymbol, Square } from 'chess.js';
 import { Account } from './components/Account';
 import { Board } from './components/Board';
+import { IconChoice } from './components/IconChoice';
+import { computerIcon, levelIcons, playersIcon } from './components/icons';
 import { createStockfish, LEVELS, type Stockfish } from './engine/stockfish';
 import { DEFAULTS, loadLocal, saveLocal, type Preferences } from './game/preferences';
-import { movesFromPgn, replay, result, status, undoCount, type Color } from './game/rules';
+import { movesFromPgn, replay, randomMove, result, status, undoCount, type Color } from './game/rules';
 
 import { messages } from './i18n';
 
@@ -47,7 +49,13 @@ export function App() {
     if (!thinking) return;
     const current = engine.current!;
     let active = true;
-    current.bestMove(chess.fen(), LEVELS[level]).then(
+    const settings = LEVELS[level];
+    // Slabší úrovně občas táhnou náhodně; krátká pauza, ať tah není okamžitý.
+    const search =
+      Math.random() < settings.randomness
+        ? new Promise<string>((resolve) => setTimeout(resolve, 400, randomMove(chess)))
+        : current.bestMove(chess.fen(), settings);
+    search.then(
       (uci) => {
         if (!active || !uci) return;
         const next = replay(moves);
@@ -111,25 +119,23 @@ export function App() {
       <aside>
         <section>
           <h2>{t.game}</h2>
-          <label>
-            {t.opponent}
-            <select value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
-              <option value="computer">{t.computer}</option>
-              <option value="human">{t.twoPlayers}</option>
-            </select>
-          </label>
+          <IconChoice
+            legend={t.opponent}
+            value={mode}
+            onChange={setMode}
+            options={[
+              { value: 'computer', label: t.computer, icon: computerIcon },
+              { value: 'human', label: t.twoPlayers, icon: playersIcon },
+            ]}
+          />
           {mode === 'computer' && (
             <>
-              <label>
-                {t.difficulty}
-                <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
-                  {LEVELS.map((_, i) => (
-                    <option key={i} value={i}>
-                      {t.levels[i]}
-                    </option>
-                  ))}
-                </select>
-              </label>
+              <IconChoice
+                legend={t.difficulty}
+                value={level}
+                onChange={setLevel}
+                options={LEVELS.map((_, i) => ({ value: i, label: t.levels[i], icon: levelIcons[i] }))}
+              />
               <label>
                 {t.playAs}
                 <select value={player} onChange={(e) => newGame(e.target.value as Color)}>
@@ -178,13 +184,14 @@ export function App() {
             <select value={preferences.theme} onChange={(e) => updatePreferences({ theme: e.target.value as Preferences['theme'] })}>
               <option value="wood">{t.themes.wood}</option>
               <option value="green">{t.themes.green}</option>
-              <option value="jungle">{t.themes.jungle}</option>
+              <option value="metal">{t.themes.metal}</option>
             </select>
           </label>
           <label>
             {t.piecesLabel}
             <select value={preferences.pieceSet} onChange={(e) => updatePreferences({ pieceSet: e.target.value as Preferences['pieceSet'] })}>
               <option value="classic">{t.pieceSets.classic}</option>
+              <option value="wood">{t.pieceSets.wood}</option>
               <option value="monkey">{t.pieceSets.monkey}</option>
             </select>
           </label>

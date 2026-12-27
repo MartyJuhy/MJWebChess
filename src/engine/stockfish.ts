@@ -9,14 +9,16 @@ export interface EngineWorker {
 export interface Level {
   skill: number; // UCI "Skill Level" 0-20
   moveTime: number; // ms
+  depth?: number; // strop hloubky hledání v půltazích
+  randomness: number; // pravděpodobnost náhodného tahu místo tahu enginu (0-1)
 }
 
 export const LEVELS: Level[] = [
-  { skill: 0, moveTime: 100 },
-  { skill: 4, moveTime: 250 },
-  { skill: 9, moveTime: 500 },
-  { skill: 14, moveTime: 900 },
-  { skill: 20, moveTime: 1500 },
+  { skill: 0, moveTime: 100, depth: 1, randomness: 0.6 },
+  { skill: 2, moveTime: 200, depth: 4, randomness: 0.2 },
+  { skill: 9, moveTime: 500, randomness: 0 },
+  { skill: 14, moveTime: 900, randomness: 0 },
+  { skill: 20, moveTime: 1500, randomness: 0 },
 ];
 
 interface Search {
@@ -73,7 +75,8 @@ export class Stockfish {
     this.queued = null;
     this.worker.postMessage(`setoption name Skill Level value ${search.level.skill}`);
     this.worker.postMessage(`position fen ${search.fen}`);
-    this.worker.postMessage(`go movetime ${search.level.moveTime}`);
+    const { moveTime, depth } = search.level;
+    this.worker.postMessage(`go movetime ${moveTime}${depth ? ` depth ${depth}` : ''}`);
   }
 
   private onLine(line: string): void {

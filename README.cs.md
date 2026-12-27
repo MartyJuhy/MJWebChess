@@ -10,7 +10,7 @@
 
 - Hra proti počítači v pěti obtížnostech, nebo dva hráči na jednom zařízení
 - Tahy klikáním i přetažením, nápověda možných tahů, proměna pěšce
-- Tři barvy šachovnice a dvě sady figur, včetně opičí
+- Tři barvy šachovnice a tři sady figur: klasická, dřevěná a opičí
 - Rozhraní v češtině (výchozí) a angličtině
 - Volitelné přihlášení a ukládání partií přes Firebase (vypnuté, dokud se nenastaví)
 

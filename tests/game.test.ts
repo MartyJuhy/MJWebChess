@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, Stockfish, type EngineWorker } from '../src/engine/stockfish';
-import { movesFromPgn, replay, result, status, undoCount } from '../src/game/rules';
+import { movesFromPgn, randomMove, replay, result, status, undoCount } from '../src/game/rules';
 
 describe('pravidla', () => {
   it('pozná mat', () => {
@@ -16,6 +16,13 @@ describe('pravidla', () => {
 
   it('načte PGN', () => {
     expect(movesFromPgn('1. e4 e5 2. Nf3 *')).toEqual(['e4', 'e5', 'Nf3']);
+  });
+
+  it('vybírá náhodný tah jen z legálních', () => {
+    const chess = replay(['e4']);
+    const legal = chess.moves({ verbose: true }).map((m) => m.lan);
+    expect(randomMove(chess, () => 0)).toBe(legal[0]);
+    expect(randomMove(chess, () => 0.999)).toBe(legal.at(-1));
   });
 
   it('vrací tahy tak, aby byl na tahu hráč', () => {

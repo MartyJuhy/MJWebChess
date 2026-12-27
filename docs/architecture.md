@@ -39,7 +39,8 @@ flowchart LR
 | --- | --- |
 | `src/App.tsx` | Holds game state and settings, starts the move search |
 | `src/components/Board.tsx` | Board rendering, clicking, dragging, pawn promotion |
-| `src/components/pieces.tsx` | SVG piece sets `classic` and `monkey` |
+| `src/components/pieces.tsx` | SVG piece sets `classic`, `monkey` and `wood` (`woodPieces.tsx`) |
+| `src/components/icons.tsx`, `IconChoice.tsx` | Opponent and difficulty icons and the tile picker |
 | `src/components/Account.tsx` | Sign-in, settings sync, saved games |
 | `src/game/rules.ts` | Move replay, PGN, game status and result, undo logic |
 | `src/game/preferences.ts` | Default settings and their `localStorage` persistence |
@@ -79,6 +80,9 @@ sequenceDiagram
 
 The client runs at most one search. When the position changes (new game, undo), it sends `stop`,
 waits for the old search's `bestmove` and discards the result. Only then does the next search start.
+
+The two lowest levels are weakened further: they limit search depth and sometimes play a random
+legal move instead of asking the engine (`randomness` in `LEVELS`).
 
 The engine is the `lite-single` build (single-threaded, small), so hosting needs no COOP/COEP
 headers.

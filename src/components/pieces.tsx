@@ -2,8 +2,9 @@
 import type { JSX } from 'react';
 import type { PieceSymbol } from 'chess.js';
 import type { Color } from '../game/rules';
+import { WoodPiece } from './woodPieces';
 
-export type PieceSet = 'classic' | 'monkey';
+export type PieceSet = 'classic' | 'wood' | 'monkey';
 
 const base = <path d="M10 40h25v-4l-3-3H13l-3 3z" />;
 
@@ -80,6 +81,7 @@ function monkey(type: PieceSymbol, face: string) {
 }
 
 export function Piece({ type, color, set }: { type: PieceSymbol; color: Color; set: PieceSet }) {
+  if (set === 'wood') return <WoodPiece type={type} color={color} />;
   const white = color === 'w';
   return (
     <svg
