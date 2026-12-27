@@ -44,7 +44,7 @@ flowchart LR
 | `src/game/rules.ts` | Move replay, PGN, game status and result, undo logic |
 | `src/game/preferences.ts` | Default settings and their `localStorage` persistence |
 | `src/engine/stockfish.ts` | Engine communication and difficulty levels |
-| `src/i18n.ts` | UI texts in English (default) and Czech |
+| `src/i18n.ts` | UI texts in Czech (default) and English |
 | `src/cloud/config.ts` | Reads `VITE_FIREBASE_*` variables, `cloudEnabled` flag |
 | `src/cloud/firebase.ts` | The only place that calls the Firebase SDK |
 | `scripts/copy-engine.mjs` | Copies the engine from `node_modules` to `public/engine/` |
