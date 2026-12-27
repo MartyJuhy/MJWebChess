@@ -1,0 +1,217 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { PieceSymbol, Square } from 'chess.js';
+import { Account } from './components/Account';
+import { Board } from './components/Board';
+import { createStockfish, LEVELS, type Stockfish } from './engine/stockfish';
+import { DEFAULTS, loadLocal, saveLocal, type Preferences } from './game/preferences';
+import { movesFromPgn, replay, result, status, undoCount, type Color } from './game/rules';
+
+import { messages } from './i18n';
+
+type Mode = 'computer' | 'human';
+
+export function App() {
+  const [moves, setMoves] = useState<string[]>([]);
+  const [mode, setMode] = useState<Mode>('computer');
+  const [player, setPlayer] = useState<Color>('w');
+  const [level, setLevel] = useState(1);
+  const [flipped, setFlipped] = useState(false);
+  const [preferences, setPreferences] = useState<Preferences>(loadLocal);
+  const [engineError, setEngineError] = useState(false);
+  const engine = useRef<Stockfish | null>(null);
+
+  const t = messages[preferences.language] ?? messages.en;
+  const chess = useMemo(() => replay(moves), [moves]);
+  const over = chess.isGameOver();
+  const thinking = mode === 'computer' && !over && chess.turn() !== player;
+
+  const updatePreferences = useCallback((change: Partial<Preferences>) => {
+    setPreferences((current) => ({ ...DEFAULTS, ...current, ...change }));
+  }, []);
+
+  useEffect(() => {
+    saveLocal(preferences);
+    document.documentElement.dataset.theme = preferences.theme;
+    document.documentElement.lang = preferences.language;
+  }, [preferences]);
+
+  useEffect(() => {
+    engine.current = createStockfish();
+    return () => engine.current?.dispose();
+  }, []);
+
+  useEffect(() => {
+    if (!thinking) return;
+    const current = engine.current!;
+    let active = true;
+    current.bestMove(chess.fen(), LEVELS[level]).then(
+      (uci) => {
+        if (!active || !uci) return;
+        const next = replay(moves);
+        const move = next.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
+        setMoves([...moves, move.san]);
+      },
+      () => active && setEngineError(true),
+    );
+    return () => {
+      active = false;
+      current.cancel();
+    };
+  }, [thinking, chess, moves, level]);
+
+  function playMove(from: Square, to: Square, promotion?: PieceSymbol) {
+    const move = replay(moves).move({ from, to, promotion });
+    setMoves([...moves, move.san]);
+  }
+
+  function newGame(color: Color = player) {
+    setPlayer(color);
+    setFlipped(false);
+    setMoves([]);
+  }
+
+  const toUndo = mode === 'computer' ? undoCount(moves.length, player) : Math.min(1, moves.length);
+  const bottom: Color = mode === 'computer' ? player : 'w';
+  const orientation: Color = flipped ? (bottom === 'w' ? 'b' : 'w') : bottom;
+
+  function pgn() {
+    const game = replay(moves);
+    const name = (color: Color) =>
+      mode === 'computer' && color !== player ? `Stockfish (${t.levels[level]})` : t.player;
+    game.setHeader('White', name('w'));
+    game.setHeader('Black', name('b'));
+    game.setHeader('Result', result(game));
+    return game.pgn();
+  }
+
+  const rows = [];
+  for (let i = 0; i < moves.length; i += 2) rows.push([moves[i], moves[i + 1]]);
+
+  return (
+    <main>
+      <div>
+        <h1>mjchess</h1>
+        <Board
+          chess={chess}
+          orientation={orientation}
+          pieceSet={preferences.pieceSet}
+          disabled={over || thinking}
+          t={t}
+          onMove={playMove}
+        />
+        <p className="status" role="status">
+          {engineError ? t.engineError : t.status[status(chess)]}
+          {thinking && !engineError && ` ${t.thinking}`}
+        </p>
+      </div>
+
+      <aside>
+        <section>
+          <h2>{t.game}</h2>
+          <label>
+            {t.opponent}
+            <select value={mode} onChange={(e) => setMode(e.target.value as Mode)}>
+              <option value="computer">{t.computer}</option>
+              <option value="human">{t.twoPlayers}</option>
+            </select>
+          </label>
+          {mode === 'computer' && (
+            <>
+              <label>
+                {t.difficulty}
+                <select value={level} onChange={(e) => setLevel(Number(e.target.value))}>
+                  {LEVELS.map((_, i) => (
+                    <option key={i} value={i}>
+                      {t.levels[i]}
+                    </option>
+                  ))}
+                </select>
+              </label>
+              <label>
+                {t.playAs}
+                <select value={player} onChange={(e) => newGame(e.target.value as Color)}>
+                  <option value="w">{t.playWhite}</option>
+                  <option value="b">{t.playBlack}</option>
+                </select>
+              </label>
+            </>
+          )}
+          <div className="row">
+            <button type="button" onClick={() => newGame()}>
+              {t.newGame}
+            </button>
+            <button type="button" disabled={toUndo === 0} onClick={() => setMoves(moves.slice(0, -toUndo))}>
+              {t.undo}
+            </button>
+            <button type="button" onClick={() => setFlipped(!flipped)}>
+              {t.flip}
+            </button>
+          </div>
+          <ol className="moves">
+            {rows.map(([white, black], i) => (
+              <li key={i}>
+                <span>{white}</span>
+                <span>{black}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <section>
+          <h2>{t.appearance}</h2>
+          <label>
+            {t.language}
+            <select value={preferences.language} onChange={(e) => updatePreferences({ language: e.target.value as Preferences['language'] })}>
+              <option value="en">English</option>
+              <option value="cs">Čeština</option>
+            </select>
+          </label>
+          <label>
+            {t.board}
+            <select value={preferences.theme} onChange={(e) => updatePreferences({ theme: e.target.value as Preferences['theme'] })}>
+              <option value="wood">{t.themes.wood}</option>
+              <option value="green">{t.themes.green}</option>
+              <option value="jungle">{t.themes.jungle}</option>
+            </select>
+          </label>
+          <label>
+            {t.piecesLabel}
+            <select value={preferences.pieceSet} onChange={(e) => updatePreferences({ pieceSet: e.target.value as Preferences['pieceSet'] })}>
+              <option value="classic">{t.pieceSets.classic}</option>
+              <option value="monkey">{t.pieceSets.monkey}</option>
+            </select>
+          </label>
+        </section>
+
+        <Account
+          t={t}
+          preferences={preferences}
+          onPreferences={updatePreferences}
+          currentGame={{ pgn: pgn(), result: result(chess), empty: moves.length === 0 }}
+          onLoad={(saved) => {
+            // Načtená partie se otevře v režimu dvou hráčů, aby do ní engine nezasáhl.
+            setMode('human');
+            setMoves(movesFromPgn(saved));
+          }}
+        />
+      </aside>
+
+      {/* Uvedení autorů a odkazy vyžaduje GPL-3.0. Verze v odkazu musí odpovídat package.json. */}
+      <footer>
+        {t.engineCredit}: Stockfish.js 19 © 2026 Chess.com, LLC; Stockfish © T. Romstad, M. Costalba, J. Kiiski,
+        G. Linscott and other contributors. GPL-3.0.{' '}
+        <a href={`${import.meta.env.BASE_URL}engine/COPYING.txt`} target="_blank" rel="noreferrer">
+          {t.license}
+        </a>
+        {' · '}
+        <a href="https://github.com/nmrugg/stockfish.js/tree/v19.0.2" target="_blank" rel="noreferrer">
+          {t.sourceCode}
+        </a>
+        {' · '}
+        <a href={`${import.meta.env.BASE_URL}licenses.md`} target="_blank" rel="noreferrer">
+          {t.thirdParty}
+        </a>
+      </footer>
+    </main>
+  );
+}
