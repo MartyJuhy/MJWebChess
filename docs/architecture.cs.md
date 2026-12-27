@@ -98,10 +98,24 @@ vůbec nenačte; jinak se načte dynamicky jako samostatný balík.
 - `firestore.rules` povolují uživateli přístup jen k jeho datům; PGN musí být kratší než 20 000 znaků.
 - Zobrazuje se posledních 20 partií. Načtená partie se otevře v režimu dvou hráčů.
 
-## Build a nasazení
+## Vývoj
 
-1. `npm run build`: zkopíruje engine, zkontroluje typy a vytvoří `dist/`.
-2. `npm run deploy`: build a `firebase deploy` (Hosting a pravidla Firestore).
+### Zveřejnění změny
+
+```bash
+git add -A
+git commit -m "popis změny"
+git push
+npm run build
+npx firebase deploy --only hosting
+```
+
+- Push na GitHub **nic nenasadí**; web se změní až po spuštění `firebase deploy`.
+- Nasazuje se lokální složka `dist/`, ne kód z GitHubu. Vždy nejdřív spusť `npm run build` a commitni,
+  aby GitHub odpovídal webu.
+- `npm run build` zkopíruje engine, zkontroluje typy a vytvoří `dist/`. Testy nespouští, na ty je `npm test`.
+- `--only hosting` nasadí jen web. `npm run deploy` nasadí i pravidla Firestore, takže ho použij, až bude
+  Firestore zapnutý.
 
 ## Testy
 

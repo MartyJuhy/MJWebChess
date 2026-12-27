@@ -98,10 +98,24 @@ otherwise it is loaded dynamically as a separate chunk.
 - `firestore.rules` restrict each user to their own data; PGN must be shorter than 20,000 characters.
 - The last 20 games are listed. A loaded game opens in two-player mode.
 
-## Build and deployment
+## Development
 
-1. `npm run build`: copies the engine, type-checks and produces `dist/`.
-2. `npm run deploy`: build and `firebase deploy` (Hosting and Firestore rules).
+### Publishing a change
+
+```bash
+git add -A
+git commit -m "description of the change"
+git push
+npm run build
+npx firebase deploy --only hosting
+```
+
+- Pushing to GitHub does **not** deploy anything; the website changes only when you run `firebase deploy`.
+- The deploy uploads your local `dist/`, not the code on GitHub. Always run `npm run build` first, and
+  commit first so that GitHub matches the website.
+- `npm run build` copies the engine, type-checks and produces `dist/`. It does not run tests; use `npm test`.
+- `--only hosting` deploys just the website. `npm run deploy` also deploys the Firestore rules, so use it
+  once Firestore is enabled.
 
 ## Tests
 
