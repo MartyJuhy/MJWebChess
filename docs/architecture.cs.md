@@ -44,7 +44,7 @@ flowchart LR
 | `src/game/rules.ts` | Přehrání tahů, PGN, stav a výsledek partie, logika „Zpět“ |
 | `src/game/preferences.ts` | Výchozí nastavení a jejich uložení v `localStorage` |
 | `src/engine/stockfish.ts` | Komunikace s enginem a úrovně obtížnosti |
-| `src/i18n.ts` | Texty rozhraní v angličtině (výchozí) a češtině |
+| `src/i18n.ts` | Texty rozhraní v češtině (výchozí) a angličtině |
 | `src/cloud/config.ts` | Čtení proměnných `VITE_FIREBASE_*`, příznak `cloudEnabled` |
 | `src/cloud/firebase.ts` | Jediné místo, které volá Firebase SDK |
 | `scripts/copy-engine.mjs` | Kopíruje engine z `node_modules` do `public/engine/` |

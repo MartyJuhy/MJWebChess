@@ -9,9 +9,9 @@ Play chess against Stockfish or a friend, right in the browser. No server and no
 ## Features
 
 - Play against the computer on five difficulty levels, or two players on one device
-- Move by clicking or dragging, with legal-move hints, promotion, undo and board flip
+- Move by clicking or dragging, with legal-move hints, and pawn promotion
 - Three board themes and two piece sets, including a monkey one
-- English (default) and Czech interface
+- Czech (default) and English interface
 - Optional sign-in and saved games via Firebase (off until configured)
 
 ## Getting started

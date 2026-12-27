@@ -10,6 +10,9 @@ import { messages } from './i18n';
 
 type Mode = 'computer' | 'human';
 
+// Tlačítka "Zpět" a "Otočit" jsou zatím skrytá. Zapnutím se vrátí do UI.
+const SHOW_UNDO_AND_FLIP: boolean = false;
+
 export function App() {
   const [moves, setMoves] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>('computer');
@@ -20,7 +23,7 @@ export function App() {
   const [engineError, setEngineError] = useState(false);
   const engine = useRef<Stockfish | null>(null);
 
-  const t = messages[preferences.language] ?? messages.en;
+  const t = messages[preferences.language] ?? messages.cs;
   const chess = useMemo(() => replay(moves), [moves]);
   const over = chess.isGameOver();
   const thinking = mode === 'computer' && !over && chess.turn() !== player;
@@ -140,12 +143,16 @@ export function App() {
             <button type="button" onClick={() => newGame()}>
               {t.newGame}
             </button>
-            <button type="button" disabled={toUndo === 0} onClick={() => setMoves(moves.slice(0, -toUndo))}>
-              {t.undo}
-            </button>
-            <button type="button" onClick={() => setFlipped(!flipped)}>
-              {t.flip}
-            </button>
+            {SHOW_UNDO_AND_FLIP && (
+              <>
+                <button type="button" disabled={toUndo === 0} onClick={() => setMoves(moves.slice(0, -toUndo))}>
+                  {t.undo}
+                </button>
+                <button type="button" onClick={() => setFlipped(!flipped)}>
+                  {t.flip}
+                </button>
+              </>
+            )}
           </div>
           <ol className="moves">
             {rows.map(([white, black], i) => (

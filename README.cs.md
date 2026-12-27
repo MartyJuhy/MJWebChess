@@ -9,9 +9,9 @@
 ## Co umí
 
 - Hra proti počítači v pěti obtížnostech, nebo dva hráči na jednom zařízení
-- Tahy klikáním i přetažením, nápověda možných tahů, proměna pěšce, zpět a otočení šachovnice
+- Tahy klikáním i přetažením, nápověda možných tahů, proměna pěšce
 - Tři barvy šachovnice a dvě sady figur, včetně opičí
-- Rozhraní v angličtině (výchozí) a češtině
+- Rozhraní v češtině (výchozí) a angličtině
 - Volitelné přihlášení a ukládání partií přes Firebase (vypnuté, dokud se nenastaví)
 
 ## Spuštění
