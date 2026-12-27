@@ -2,17 +2,19 @@ import type { PieceSet } from '../components/pieces';
 import type { Language } from '../i18n';
 
 export interface Preferences {
-  theme: 'wood' | 'green' | 'jungle';
+  theme: 'wood' | 'green' | 'metal';
   pieceSet: PieceSet;
   language: Language;
 }
 
-export const DEFAULTS: Preferences = { theme: 'wood', pieceSet: 'classic', language: 'cs' };
+export const DEFAULTS: Preferences = { theme: 'wood', pieceSet: 'wood', language: 'cs' };
 const KEY = 'mjwebchess.preferences';
 
 export function loadLocal(): Preferences {
   try {
-    return { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    const saved = { ...DEFAULTS, ...JSON.parse(localStorage.getItem(KEY) ?? '{}') };
+    // dřívější motiv "jungle" nahradil "metal"
+    return saved.theme === 'jungle' ? { ...saved, theme: 'metal' } : saved;
   } catch {
     return DEFAULTS;
   }

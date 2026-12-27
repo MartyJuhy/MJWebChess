@@ -39,7 +39,8 @@ flowchart LR
 | --- | --- |
 | `src/App.tsx` | Drží stav partie a nastavení, spouští hledání tahu |
 | `src/components/Board.tsx` | Vykreslení šachovnice, klikání, přetahování, proměna pěšce |
-| `src/components/pieces.tsx` | SVG sady figur `classic` a `monkey` |
+| `src/components/pieces.tsx` | SVG sady figur `classic`, `monkey` a `wood` (`woodPieces.tsx`) |
+| `src/components/icons.tsx`, `IconChoice.tsx` | Ikonky soupeře a obtížnosti a výběr pomocí dlaždic |
 | `src/components/Account.tsx` | Přihlášení, synchronizace nastavení, uložené partie |
 | `src/game/rules.ts` | Přehrání tahů, PGN, stav a výsledek partie, logika „Zpět“ |
 | `src/game/preferences.ts` | Výchozí nastavení a jejich uložení v `localStorage` |
@@ -79,6 +80,9 @@ sequenceDiagram
 
 Klient pouští nejvýše jedno hledání. Když se pozice změní (nová hra, „Zpět“), pošle `stop`,
 počká na `bestmove` starého hledání a jeho výsledek zahodí. Další hledání začne až potom.
+
+Dvě nejnižší úrovně jsou oslabené víc: mají omezenou hloubku hledání a občas místo dotazu na engine
+zahrají náhodný legální tah (`randomness` v `LEVELS`).
 
 Engine je varianta `lite-single` (jednovláknová, malá), takže hosting nepotřebuje
 hlavičky COOP/COEP.
