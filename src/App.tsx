@@ -3,6 +3,7 @@ import type { PieceSymbol, Square } from 'chess.js';
 import { Account } from './components/Account';
 import { Board } from './components/Board';
 import { IconChoice } from './components/IconChoice';
+import { OpponentTalk } from './components/OpponentTalk';
 import { computerIcon, levelIcons, playersIcon } from './components/icons';
 import { createStockfish, LEVELS, type Stockfish } from './engine/stockfish';
 import { DEFAULTS, loadLocal, saveLocal, type Preferences } from './game/preferences';
@@ -113,7 +114,18 @@ export function App() {
       </header>
 
       <div>
-        <h1>MJWebChess</h1>
+        <div className="title-row">
+          <h1>MJWebChess</h1>
+          {mode === 'computer' && (
+            <OpponentTalk
+              icon={levelIcons[level]}
+              level={level}
+              player={player}
+              moves={moves}
+              language={preferences.language}
+            />
+          )}
+        </div>
         <Board
           chess={chess}
           orientation={orientation}

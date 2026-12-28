@@ -43,6 +43,8 @@ flowchart LR
 | `src/components/icons.tsx`, `IconChoice.tsx` | Ikonky soupeře a obtížnosti a výběr pomocí dlaždic |
 | `src/components/Account.tsx` | Přihlášení, synchronizace nastavení, uložené partie |
 | `src/game/rules.ts` | Přehrání tahů, PGN, stav a výsledek partie, logika „Zpět“ |
+| `src/game/comments.ts`, `phrases.ts` | Kdy soupeř mluví a co říká (česky a anglicky) |
+| `src/components/OpponentTalk.tsx` | Ikonka soupeře s bublinou |
 | `src/game/preferences.ts` | Výchozí nastavení a jejich uložení v `localStorage` |
 | `src/engine/stockfish.ts` | Komunikace s enginem a úrovně obtížnosti |
 | `src/i18n.ts` | Texty rozhraní v češtině (výchozí) a angličtině |
