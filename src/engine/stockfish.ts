@@ -16,8 +16,8 @@ export interface Level {
 export const LEVELS: Level[] = [
   { skill: 0, moveTime: 100, depth: 1, randomness: 0.6 },
   { skill: 2, moveTime: 200, depth: 4, randomness: 0.2 },
-  { skill: 4, moveTime: 300, depth: 3, randomness: 0.05 },
-  { skill: 14, moveTime: 900, randomness: 0 },
+  { skill: 3, moveTime: 200, depth: 4, randomness: 0.12 },
+  { skill: 4, moveTime: 300, depth: 4, randomness: 0.05 },
   { skill: 20, moveTime: 1500, randomness: 0 },
 ];
 
