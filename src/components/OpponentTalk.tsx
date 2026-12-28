@@ -1,0 +1,62 @@
+import { useEffect, useState, type JSX } from 'react';
+import { remarkFor, type Remark } from '../game/comments';
+import { remarkText } from '../game/phrases';
+import { replay, type Color } from '../game/rules';
+import type { Language } from '../i18n';
+
+const GREETING: Remark = { kind: 'greeting', seed: 0 };
+const VISIBLE_MS = 8000;
+const IDLE_MS = 25000;
+const GREETING_MOVES = 3;
+
+interface Props {
+  icon: JSX.Element;
+  level: number;
+  player: Color;
+  moves: string[];
+  language: Language;
+}
+
+/** Ikonka soupeře s bublinou, ve které komentuje partii. */
+export function OpponentTalk({ icon, level, player, moves, language }: Props) {
+  const [remark, setRemark] = useState<Remark | null>(GREETING);
+
+  // nový soupeř nebo barva
+  useEffect(() => setRemark(GREETING), [level, player]);
+
+  useEffect(() => {
+    if (moves.length === 0) {
+      setRemark(GREETING);
+      return;
+    }
+    const next = remarkFor(moves, player);
+    const playerMoves = replay(moves).history({ verbose: true }).filter((m) => m.color === player).length;
+    setRemark((current) =>
+      next ?? (current?.kind === 'greeting' && playerMoves >= GREETING_MOVES ? null : current),
+    );
+  }, [moves, player]);
+
+  // hráč dlouho netáhne
+  useEffect(() => {
+    const chess = replay(moves);
+    if (chess.isGameOver() || chess.turn() !== player) return;
+    const timer = setTimeout(() => setRemark({ kind: 'idle', seed: Math.floor(Math.random() * 1000) }), IDLE_MS);
+    return () => clearTimeout(timer);
+  }, [moves, player, level]);
+
+  // poznámky po chvíli zmizí; pozdrav a konec partie zůstávají
+  useEffect(() => {
+    if (!remark || ['greeting', 'won', 'lost', 'draw'].includes(remark.kind)) return;
+    const timer = setTimeout(() => setRemark(null), VISIBLE_MS);
+    return () => clearTimeout(timer);
+  }, [remark]);
+
+  return (
+    <div className="talk">
+      <div className="talk-icon">{icon}</div>
+      <p className="bubble" aria-live="polite" hidden={!remark}>
+        {remark && remarkText(remark, language)}
+      </p>
+    </div>
+  );
+}

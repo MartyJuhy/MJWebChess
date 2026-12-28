@@ -43,6 +43,8 @@ flowchart LR
 | `src/components/icons.tsx`, `IconChoice.tsx` | Opponent and difficulty icons and the tile picker |
 | `src/components/Account.tsx` | Sign-in, settings sync, saved games |
 | `src/game/rules.ts` | Move replay, PGN, game status and result, undo logic |
+| `src/game/comments.ts`, `phrases.ts` | When the opponent speaks and what it says (Czech and English) |
+| `src/components/OpponentTalk.tsx` | Opponent icon with a speech bubble |
 | `src/game/preferences.ts` | Default settings and their `localStorage` persistence |
 | `src/engine/stockfish.ts` | Engine communication and difficulty levels |
 | `src/i18n.ts` | UI texts in Czech (default) and English |
