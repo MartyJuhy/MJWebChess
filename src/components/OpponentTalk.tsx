@@ -19,10 +19,13 @@ interface Props {
 
 /** Ikonka soupeře s bublinou, ve které komentuje partii. */
 export function OpponentTalk({ icon, level, player, moves, language }: Props) {
-  const [remark, setRemark] = useState<Remark | null>(GREETING);
+  const [remark, setRemark] = useState<Remark | null>(moves.length === 0 ? GREETING : null);
 
-  // nový soupeř nebo barva
-  useEffect(() => setRemark(GREETING), [level, player]);
+  // Pozdrav patří jen na prázdnou šachovnici (načtení stránky, "Nová hra").
+  // Když se změní soupeř během partie nebo po ní, nový nemá co dopovídat po starém.
+  useEffect(() => {
+    if (moves.length > 0) setRemark(null);
+  }, [level]);
 
   useEffect(() => {
     if (moves.length === 0) {
