@@ -5,9 +5,10 @@ export interface Preferences {
   theme: 'wood' | 'green' | 'metal';
   pieceSet: PieceSet;
   language: Language;
+  sound: boolean;
 }
 
-export const DEFAULTS: Preferences = { theme: 'wood', pieceSet: 'wood', language: 'cs' };
+export const DEFAULTS: Preferences = { theme: 'wood', pieceSet: 'wood', language: 'cs', sound: true };
 const KEY = 'mjwebchess.preferences';
 
 export function loadLocal(): Preferences {

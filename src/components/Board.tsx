@@ -1,21 +1,25 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import type { Chess, PieceSymbol, Square } from 'chess.js';
 import type { Color } from '../game/rules';
+import { playMoveSound } from '../game/sound';
 import type { Messages } from '../i18n';
 import { Piece, type PieceSet } from './pieces';
 
 const FILES = 'abcdefgh';
 const PROMOTIONS: PieceSymbol[] = ['q', 'r', 'b', 'n'];
+// Délka posunu figurky, musí odpovídat animaci .moving ve styles.css.
+const MOVE_ANIMATION_MS = 600;
 interface Props {
   chess: Chess;
   orientation: Color;
   pieceSet: PieceSet;
   disabled: boolean;
+  sound: boolean;
   t: Messages;
   onMove: (from: Square, to: Square, promotion?: PieceSymbol) => void;
 }
 
-export function Board({ chess, orientation, pieceSet, disabled, t, onMove }: Props) {
+export function Board({ chess, orientation, pieceSet, disabled, sound, t, onMove }: Props) {
   const [selected, setSelected] = useState<Square | null>(null);
   const [promotion, setPromotion] = useState<{ from: Square; to: Square } | null>(null);
 
@@ -26,9 +30,28 @@ export function Board({ chess, orientation, pieceSet, disabled, t, onMove }: Pro
   }, [fen, disabled]);
 
   const targets = selected && !disabled ? chess.moves({ square: selected, verbose: true }) : [];
-  const last = chess.history({ verbose: true }).at(-1);
+  const history = chess.history({ verbose: true });
+  const last = history.at(-1);
+  // Tah přetažený myší už hráč "posunul" sám, znovu se neanimuje.
+  const dragged = useRef('');
+  const wasDragged = !!last && dragged.current === last.from + last.to;
+
+  // Klepnutí ve chvíli, kdy figurka dojede na pole.
+  useEffect(() => {
+    if (!sound || history.length === 0) return;
+    const timer = setTimeout(playMoveSound, wasDragged ? 0 : MOVE_ANIMATION_MS);
+    return () => clearTimeout(timer);
+    // jen po novém tahu, ne po změně nastavení
+  }, [history.length]);
   const ranks = orientation === 'w' ? [8, 7, 6, 5, 4, 3, 2, 1] : [1, 2, 3, 4, 5, 6, 7, 8];
   const files = orientation === 'w' ? [...FILES] : [...FILES].reverse();
+
+  // odkud figurka přijíždí, v násobcích velikosti pole
+  function slideFrom(from: Square, to: Square): CSSProperties {
+    const dx = files.indexOf(from[0]) - files.indexOf(to[0]);
+    const dy = ranks.indexOf(Number(from[1])) - ranks.indexOf(Number(to[1]));
+    return { '--dx': `${dx * 100}%`, '--dy': `${dy * 100}%` } as CSSProperties;
+  }
 
   const isOwn = (square: Square) => chess.get(square)?.color === chess.turn();
 
@@ -43,6 +66,7 @@ export function Board({ chess, orientation, pieceSet, disabled, t, onMove }: Pro
 
   function click(square: Square) {
     if (disabled) return;
+    dragged.current = '';
     if (selected && tryMove(selected, square)) return;
     setSelected(isOwn(square) && square !== selected ? square : null);
   }
@@ -83,10 +107,19 @@ export function Board({ chess, orientation, pieceSet, disabled, t, onMove }: Pro
                 onDrop={(e) => {
                   e.preventDefault();
                   const from = e.dataTransfer.getData('text/plain') as Square;
-                  if (!disabled && FILES.includes(from[0])) tryMove(from, square);
+                  if (disabled || !FILES.includes(from[0])) return;
+                  dragged.current = from + square;
+                  tryMove(from, square);
                 }}
               >
-                {piece && <Piece type={piece.type} color={piece.color} set={pieceSet} />}
+                {piece &&
+                  (last?.to === square && !wasDragged ? (
+                    <span key={history.length} className="moving" style={slideFrom(last.from, last.to)}>
+                      <Piece type={piece.type} color={piece.color} set={pieceSet} />
+                    </span>
+                  ) : (
+                    <Piece type={piece.type} color={piece.color} set={pieceSet} />
+                  ))}
                 {col === 0 && <span className="coord rank">{rank}</span>}
                 {row === 7 && <span className="coord file">{file}</span>}
               </button>
