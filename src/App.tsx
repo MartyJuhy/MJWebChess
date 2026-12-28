@@ -16,6 +16,9 @@ type Mode = 'computer' | 'human';
 // Tlačítka "Zpět" a "Otočit" jsou zatím skrytá. Zapnutím se vrátí do UI.
 const SHOW_UNDO_AND_FLIP: boolean = false;
 
+// Nejkratší doba "přemýšlení" počítače, aby hráč stihl vnímat oba tahy.
+const COMPUTER_DELAY_MS = 700;
+
 export function App() {
   const [moves, setMoves] = useState<string[]>([]);
   const [mode, setMode] = useState<Mode>('computer');
@@ -51,13 +54,14 @@ export function App() {
     const current = engine.current!;
     let active = true;
     const settings = LEVELS[level];
-    // Slabší úrovně občas táhnou náhodně; krátká pauza, ať tah není okamžitý.
+    // Slabší úrovně občas táhnou náhodně.
     const search =
       Math.random() < settings.randomness
-        ? new Promise<string>((resolve) => setTimeout(resolve, 400, randomMove(chess)))
+        ? Promise.resolve(randomMove(chess))
         : current.bestMove(chess.fen(), settings);
-    search.then(
-      (uci) => {
+    const pause = new Promise((resolve) => setTimeout(resolve, COMPUTER_DELAY_MS));
+    Promise.all([search, pause]).then(
+      ([uci]) => {
         if (!active || !uci) return;
         const next = replay(moves);
         const move = next.move({ from: uci.slice(0, 2), to: uci.slice(2, 4), promotion: uci[4] });
@@ -131,6 +135,7 @@ export function App() {
           orientation={orientation}
           pieceSet={preferences.pieceSet}
           disabled={over || thinking}
+          sound={preferences.sound}
           t={t}
           onMove={playMove}
         />
@@ -214,6 +219,13 @@ export function App() {
               <option value="wood">{t.themes.wood}</option>
               <option value="green">{t.themes.green}</option>
               <option value="metal">{t.themes.metal}</option>
+            </select>
+          </label>
+          <label>
+            {t.sound}
+            <select value={preferences.sound ? 'on' : 'off'} onChange={(e) => updatePreferences({ sound: e.target.value === 'on' })}>
+              <option value="on">{t.soundOn}</option>
+              <option value="off">{t.soundOff}</option>
             </select>
           </label>
           <label>
