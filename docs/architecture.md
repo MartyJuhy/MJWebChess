@@ -81,7 +81,7 @@ sequenceDiagram
 The client runs at most one search. When the position changes (new game, undo), it sends `stop`,
 waits for the old search's `bestmove` and discards the result. Only then does the next search start.
 
-The two lowest levels are weakened further: they limit search depth and sometimes play a random
+The three lowest levels are weakened further: they limit search depth and sometimes play a random
 legal move instead of asking the engine (`randomness` in `LEVELS`).
 
 The engine is the `lite-single` build (single-threaded, small), so hosting needs no COOP/COEP
