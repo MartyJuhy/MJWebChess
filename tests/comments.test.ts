@@ -42,6 +42,17 @@ describe('hlášky soupeře', () => {
     expect(kind(['e4', 'e5', 'Nf3', 'Qg5', 'Nxg5'])).toBe('surprised');
   });
 
+  it('ohlásí garde, jen když počítač nově napadne dámu', () => {
+    const garde = (moves: string[]) => remarkFor(moves, 'w', () => 0, true)?.kind ?? null;
+    const attack = ['e4', 'e5', 'Qg4', 'Nf6'];
+    expect(garde(attack)).toBe('garde');
+    expect(kind(attack)).toBeNull();
+    // dáma zůstala napadená, podruhé se nehlásí
+    expect(garde([...attack, 'a3', 'a6'])).toBeNull();
+    // hráč napadne dámu počítače
+    expect(garde(['e4', 'd5', 'exd5', 'Qxd5', 'Nc3'])).toBeNull();
+  });
+
   it('pozná konec partie z pohledu obou stran', () => {
     const mate = ['f3', 'e5', 'g4', 'Qh4#'];
     expect(kind(mate, 'w')).toBe('won');
