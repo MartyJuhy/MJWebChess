@@ -8,6 +8,8 @@ const GREETING: Remark = { kind: 'greeting', seed: 0 };
 const VISIBLE_MS = 8000;
 const IDLE_MS = 25000;
 const GREETING_MOVES = 3;
+// "Garde!" hlásí jen soupeři do úrovně opice (index v LEVELS).
+const GARDE_MAX_LEVEL = 2;
 
 interface Props {
   icon: JSX.Element;
@@ -41,7 +43,7 @@ export function OpponentTalk({ icon, level, player, moves, language }: Props) {
       setRemark(null);
       return;
     }
-    const next = remarkFor(moves, player);
+    const next = remarkFor(moves, player, Math.random, level <= GARDE_MAX_LEVEL);
     const playerMoves = replay(moves).history({ verbose: true }).filter((m) => m.color === player).length;
     setRemark((current) =>
       next ?? (current?.kind === 'greeting' && playerMoves >= GREETING_MOVES ? null : current),

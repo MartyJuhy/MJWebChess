@@ -6,6 +6,7 @@ export type RemarkKind =
   | 'idle'
   | 'lostPiece' // hráč přišel o figuru, kterou si nehlídal
   | 'surprised' // hráč sebral figuru počítači
+  | 'garde' // počítač napadl hráči dámu
   | 'gaveCheck'
   | 'gotCheck'
   | 'castled'
@@ -44,8 +45,29 @@ function isBlunder(chess: Chess, last: Move, previous: Move | undefined): boolea
   return !canRecapture || VALUE[last.captured] > VALUE[last.piece];
 }
 
+/** Napadl poslední tah dámu dané barvy? Trvající napadení se znovu nehlásí. */
+function attacksQueen(moves: string[], chess: Chess, color: Color): boolean {
+  const attacker = color === 'w' ? 'b' : 'w';
+  const before = replay(moves.slice(0, -1));
+  return chess
+    .board()
+    .flat()
+    .some(
+      (piece) =>
+        piece?.type === 'q' &&
+        piece.color === color &&
+        chess.attackers(piece.square, attacker).length > 0 &&
+        before.attackers(piece.square, attacker).length === 0,
+    );
+}
+
 /** Co soupeř řekne po posledním tahu; null znamená, že mlčí. */
-export function remarkFor(moves: string[], player: Color, random: () => number = Math.random): Remark | null {
+export function remarkFor(
+  moves: string[],
+  player: Color,
+  random: () => number = Math.random,
+  sayGarde = false,
+): Remark | null {
   if (moves.length === 0) return null;
   const chess = replay(moves);
   const history = chess.history({ verbose: true });
@@ -66,6 +88,7 @@ export function remarkFor(moves: string[], player: Color, random: () => number =
     return null;
   }
 
+  if (sayGarde && attacksQueen(moves, chess, player)) return say('garde');
   if (isBlunder(chess, last, previous)) return say('lostPiece', last.captured);
   if (chess.inCheck()) return say('gaveCheck');
 
