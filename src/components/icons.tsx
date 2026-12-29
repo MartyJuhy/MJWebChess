@@ -77,6 +77,20 @@ const monkey = (
   </Icon>
 );
 
+const lion = (
+  <Icon>
+    {/* hříva */}
+    <path d="M24 3l6 4 7-1 2 7 6 5-3 6 3 7-6 4-2 7-7 0-6 4-6-4-7 0-2-7-6-4 3-7-3-6 6-5 2-7 7 1z" fill="#b5651d" />
+    <circle cx="14" cy="14" r="4" fill="#f2b84b" />
+    <circle cx="34" cy="14" r="4" fill="#f2b84b" />
+    <circle cx="24" cy="25" r="13" fill="#f2b84b" />
+    {eyes(22)}
+    <ellipse cx="24" cy="31" rx="7" ry="5" fill="#fbe3b0" />
+    <path d="M21 27h6l-3 3.500z" fill="#5a3418" />
+    <path d="M24 30.500V32M20 32q2 3 4 0q2 3 4 0" fill="none" />
+  </Icon>
+);
+
 const robot = (
   <Icon>
     <path d="M24 12V6" fill="none" />
@@ -119,4 +133,4 @@ const king = (
 );
 
 /** Pořadí odpovídá LEVELS v engine/stockfish.ts. */
-export const levelIcons: JSX.Element[] = [baby, goose, monkey, robot, king];
+export const levelIcons: JSX.Element[] = [baby, goose, monkey, lion, robot, king];

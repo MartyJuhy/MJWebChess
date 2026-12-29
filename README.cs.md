@@ -8,7 +8,7 @@
 
 ## Co umí
 
-- Hra proti počítači v pěti obtížnostech, nebo dva hráči na jednom zařízení
+- Hra proti počítači v šesti obtížnostech, nebo dva hráči na jednom zařízení
 - Tahy klikáním i přetažením, nápověda možných tahů, proměna pěšce
 - Tři barvy šachovnice a tři sady figur: klasická, dřevěná a opičí
 - Rozhraní v češtině (výchozí) a angličtině
