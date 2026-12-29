@@ -32,13 +32,18 @@ export function Board({ chess, orientation, pieceSet, disabled, sound, t, onMove
   const targets = selected && !disabled ? chess.moves({ square: selected, verbose: true }) : [];
   const history = chess.history({ verbose: true });
   const last = history.at(-1);
+  // Po "Zpět" se předchozí tah znovu nepřehrává (bez posunu i klepnutí).
+  const [seen, setSeen] = useState({ length: history.length, takenBack: false });
+  if (seen.length !== history.length) {
+    setSeen({ length: history.length, takenBack: history.length < seen.length });
+  }
   // Tah přetažený myší už hráč "posunul" sám, znovu se neanimuje.
   const dragged = useRef('');
   const wasDragged = !!last && dragged.current === last.from + last.to;
 
   // Klepnutí ve chvíli, kdy figurka dojede na pole.
   useEffect(() => {
-    if (!sound || history.length === 0) return;
+    if (!sound || history.length === 0 || seen.takenBack) return;
     const timer = setTimeout(playMoveSound, wasDragged ? 0 : MOVE_ANIMATION_MS);
     return () => clearTimeout(timer);
     // jen po novém tahu, ne po změně nastavení
@@ -113,7 +118,7 @@ export function Board({ chess, orientation, pieceSet, disabled, sound, t, onMove
                 }}
               >
                 {piece &&
-                  (last?.to === square && !wasDragged ? (
+                  (last?.to === square && !wasDragged && !seen.takenBack ? (
                     <span key={history.length} className="moving" style={slideFrom(last.from, last.to)}>
                       <Piece type={piece.type} color={piece.color} set={pieceSet} />
                     </span>

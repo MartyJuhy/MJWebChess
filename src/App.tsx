@@ -13,8 +13,8 @@ import { messages } from './i18n';
 
 type Mode = 'computer' | 'human';
 
-// Tlačítka "Zpět" a "Otočit" jsou zatím skrytá. Zapnutím se vrátí do UI.
-const SHOW_UNDO_AND_FLIP: boolean = false;
+// Tlačítko "Otočit" je zatím skryté. Zapnutím se vrátí do UI.
+const SHOW_FLIP: boolean = false;
 
 // Nejkratší doba "přemýšlení" počítače, aby hráč stihl vnímat oba tahy.
 const COMPUTER_DELAY_MS = 700;
@@ -27,6 +27,8 @@ export function App() {
   const [flipped, setFlipped] = useState(false);
   const [preferences, setPreferences] = useState<Preferences>(loadLocal);
   const [engineError, setEngineError] = useState(false);
+  // "Zpět" jde jen jednou po tahu hráče, aby se nedalo vracet až na začátek.
+  const [canUndo, setCanUndo] = useState(false);
   const engine = useRef<Stockfish | null>(null);
 
   const t = messages[preferences.language] ?? messages.cs;
@@ -78,15 +80,28 @@ export function App() {
   function playMove(from: Square, to: Square, promotion?: PieceSymbol) {
     const move = replay(moves).move({ from, to, promotion });
     setMoves([...moves, move.san]);
+    setCanUndo(true);
+  }
+
+  function undo() {
+    setMoves(moves.slice(0, -toUndo));
+    setCanUndo(false);
   }
 
   function newGame(color: Color = player) {
     setPlayer(color);
     setFlipped(false);
     setMoves([]);
+    setCanUndo(false);
   }
 
-  const toUndo = mode === 'computer' ? undoCount(moves.length, player) : Math.min(1, moves.length);
+  function changeMode(next: Mode) {
+    setMode(next);
+    setCanUndo(false);
+  }
+
+  // Proti počítači se vrací i jeho odpověď (pokud už ji zahrál).
+  const toUndo = !canUndo ? 0 : mode === 'computer' ? undoCount(moves.length, player) : 1;
   const bottom: Color = mode === 'computer' ? player : 'w';
   const orientation: Color = flipped ? (bottom === 'w' ? 'b' : 'w') : bottom;
 
@@ -139,10 +154,15 @@ export function App() {
           t={t}
           onMove={playMove}
         />
-        <p className="status" role="status">
-          {engineError ? t.engineError : t.status[status(chess)]}
-          {thinking && !engineError && ` ${t.thinking}`}
-        </p>
+        <div className="status-row">
+          <p className="status" role="status">
+            {engineError ? t.engineError : t.status[status(chess)]}
+            {thinking && !engineError && ` ${t.thinking}`}
+          </p>
+          <button type="button" disabled={toUndo === 0} onClick={undo}>
+            {t.undo}
+          </button>
+        </div>
       </div>
 
       <aside>
@@ -151,7 +171,7 @@ export function App() {
           <IconChoice
             legend={t.opponent}
             value={mode}
-            onChange={setMode}
+            onChange={changeMode}
             options={[
               { value: 'computer', label: t.computer, icon: computerIcon },
               { value: 'human', label: t.twoPlayers, icon: playersIcon },
@@ -183,15 +203,10 @@ export function App() {
             <button type="button" onClick={() => newGame()}>
               {t.newGame}
             </button>
-            {SHOW_UNDO_AND_FLIP && (
-              <>
-                <button type="button" disabled={toUndo === 0} onClick={() => setMoves(moves.slice(0, -toUndo))}>
-                  {t.undo}
-                </button>
-                <button type="button" onClick={() => setFlipped(!flipped)}>
-                  {t.flip}
-                </button>
-              </>
+            {SHOW_FLIP && (
+              <button type="button" onClick={() => setFlipped(!flipped)}>
+                {t.flip}
+              </button>
             )}
           </div>
           <ol className="moves">
@@ -245,7 +260,7 @@ export function App() {
           currentGame={{ pgn: pgn(), result: result(chess), empty: moves.length === 0 }}
           onLoad={(saved) => {
             // Načtená partie se otevře v režimu dvou hráčů, aby do ní engine nezasáhl.
-            setMode('human');
+            changeMode('human');
             setMoves(movesFromPgn(saved));
           }}
         />
