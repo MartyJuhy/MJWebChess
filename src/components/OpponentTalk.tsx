@@ -1,4 +1,4 @@
-import { useEffect, useState, type JSX } from 'react';
+import { useEffect, useRef, useState, type JSX } from 'react';
 import { remarkFor, type Remark } from '../game/comments';
 import { remarkText } from '../game/phrases';
 import { replay, type Color } from '../game/rules';
@@ -21,6 +21,8 @@ interface Props {
 export function OpponentTalk({ icon, level, player, moves, language }: Props) {
   const [remark, setRemark] = useState<Remark | null>(moves.length === 0 ? GREETING : null);
 
+  const length = useRef(moves.length);
+
   // Pozdrav patří jen na prázdnou šachovnici (načtení stránky, "Nová hra").
   // Když se změní soupeř během partie nebo po ní, nový nemá co dopovídat po starém.
   useEffect(() => {
@@ -28,8 +30,15 @@ export function OpponentTalk({ icon, level, player, moves, language }: Props) {
   }, [level]);
 
   useEffect(() => {
+    const takenBack = moves.length < length.current;
+    length.current = moves.length;
     if (moves.length === 0) {
       setRemark(GREETING);
+      return;
+    }
+    // po "Zpět" poznámka k vrácenému tahu neplatí
+    if (takenBack) {
+      setRemark(null);
       return;
     }
     const next = remarkFor(moves, player);
