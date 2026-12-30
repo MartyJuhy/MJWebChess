@@ -24,7 +24,7 @@ export interface Remark {
   seed: number; // vybírá variantu hlášky, stejnou v obou jazycích
 }
 
-const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
+export const VALUE: Record<PieceSymbol, number> = { p: 1, n: 3, b: 3, r: 5, q: 9, k: 0 };
 
 /** Materiálový náskok dané barvy. */
 function balance(chess: Chess, color: Color): number {

@@ -44,7 +44,14 @@ h1 { margin: 0; color: var(--accent); }
   margin-bottom: 8px;
 }
 .talk { display: flex; flex: 1; min-width: 220px; align-items: center; gap: 12px; }
-.talk-icon svg { display: block; width: 48px; height: 48px; }
+.talk-icon svg { display: block; width: 56px; height: 56px; }
+.talk-icon.react { animation: pop 450ms ease-out; }
+@keyframes pop {
+  40% { scale: 1.25; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .talk-icon.react { animation: none; }
+}
 .bubble {
   position: relative;
   margin: 0;
