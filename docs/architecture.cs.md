@@ -83,7 +83,7 @@ sequenceDiagram
 Klient pouští nejvýše jedno hledání. Když se pozice změní (nová hra, „Zpět“), pošle `stop`,
 počká na `bestmove` starého hledání a jeho výsledek zahodí. Další hledání začne až potom.
 
-Pět nejnižších úrovní je oslabených víc: mají omezenou hloubku hledání a občas místo dotazu na engine
+Šest nejnižších úrovní je oslabených víc: mají omezenou hloubku hledání a všechny kromě nejsilnější z nich občas místo dotazu na engine
 zahrají náhodný legální tah (`randomness` v `LEVELS`).
 
 Engine je varianta `lite-single` (jednovláknová, malá), takže hosting nepotřebuje

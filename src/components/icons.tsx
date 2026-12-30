@@ -109,6 +109,26 @@ const robot = (
   </Icon>
 );
 
+const owl = (
+  <Icon>
+    <path d="M9 7l8 5q7-3 14 0l8-5-2 12c4 5 4 14 0 19-3 5-8 7-13 7s-10-2-13-7c-4-5-4-14 0-19z" fill="#8b6a4a" />
+    <ellipse cx="24" cy="35" rx="9" ry="8" fill="#e9d3ad" />
+    <path d="M19 32l2 2 2-2M25 32l2 2 2-2M22 37l2 2 2-2" fill="none" />
+    <circle cx="17" cy="21" r="7" fill="#fbfbf7" />
+    <circle cx="31" cy="21" r="7" fill="#fbfbf7" />
+    <g fill="#ffb627">
+      <circle cx="17" cy="21" r="4" />
+      <circle cx="31" cy="21" r="4" />
+    </g>
+    <g fill="#222" stroke="none">
+      <circle cx="17" cy="21" r="2" />
+      <circle cx="31" cy="21" r="2" />
+    </g>
+    <path d="M21 26h6l-3 5z" fill="#f59a23" />
+    <path d="M17 44v2M21 44v2M27 44v2M31 44v2" fill="none" />
+  </Icon>
+);
+
 // Mistr Martin: král s plnovousem.
 const king = (
   <Icon>
@@ -133,4 +153,4 @@ const king = (
 );
 
 /** Pořadí odpovídá LEVELS v engine/stockfish.ts. */
-export const levelIcons: JSX.Element[] = [baby, goose, monkey, lion, robot, king];
+export const levelIcons: JSX.Element[] = [baby, goose, monkey, lion, robot, owl, king];

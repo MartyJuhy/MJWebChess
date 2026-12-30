@@ -19,6 +19,7 @@ export const LEVELS: Level[] = [
   { skill: 3, moveTime: 200, depth: 4, randomness: 0.12 },
   { skill: 4, moveTime: 250, depth: 4, randomness: 0.08 },
   { skill: 4, moveTime: 300, depth: 4, randomness: 0.05 },
+  { skill: 7, moveTime: 500, depth: 6, randomness: 0 },
   { skill: 20, moveTime: 1500, randomness: 0 },
 ];
 
