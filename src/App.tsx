@@ -4,7 +4,7 @@ import { Account } from './components/Account';
 import { Board } from './components/Board';
 import { IconChoice } from './components/IconChoice';
 import { OpponentTalk } from './components/OpponentTalk';
-import { computerIcon, levelIcons, playersIcon } from './components/icons';
+import { computerIcon, levelFaces, levelIcons, playersIcon } from './components/icons';
 import { createStockfish, LEVELS, type Stockfish } from './engine/stockfish';
 import { DEFAULTS, loadLocal, saveLocal, type Preferences } from './game/preferences';
 import { movesFromPgn, replay, randomMove, result, status, undoCount, type Color } from './game/rules';
@@ -137,7 +137,7 @@ export function App() {
           <h1>MJWebChess</h1>
           {mode === 'computer' && (
             <OpponentTalk
-              icon={levelIcons[level]}
+              face={levelFaces[level]}
               level={level}
               player={player}
               moves={moves}

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState, type JSX } from 'react';
 import { remarkFor, type Remark } from '../game/comments';
+import { moodFor, type Mood } from '../game/mood';
 import { remarkText } from '../game/phrases';
 import { replay, type Color } from '../game/rules';
 import type { Language } from '../i18n';
@@ -12,7 +13,7 @@ const GREETING_MOVES = 3;
 const GARDE_MAX_LEVEL = 2;
 
 interface Props {
-  icon: JSX.Element;
+  face: (mood: Mood) => JSX.Element;
   level: number;
   player: Color;
   moves: string[];
@@ -20,7 +21,7 @@ interface Props {
 }
 
 /** Ikonka soupeře s bublinou, ve které komentuje partii. */
-export function OpponentTalk({ icon, level, player, moves, language }: Props) {
+export function OpponentTalk({ face, level, player, moves, language }: Props) {
   const [remark, setRemark] = useState<Remark | null>(moves.length === 0 ? GREETING : null);
 
   const length = useRef(moves.length);
@@ -65,9 +66,14 @@ export function OpponentTalk({ icon, level, player, moves, language }: Props) {
     return () => clearTimeout(timer);
   }, [remark]);
 
+  const mood = moodFor(moves, player);
+
   return (
     <div className="talk">
-      <div className="talk-icon">{icon}</div>
+      {/* key: při změně nálady se znovu spustí "poskočení" */}
+      <div key={mood} className={mood === 'neutral' ? 'talk-icon' : 'talk-icon react'}>
+        {face(mood)}
+      </div>
       <p className="bubble" aria-live="polite" hidden={!remark}>
         {remark && remarkText(remark, language)}
       </p>
