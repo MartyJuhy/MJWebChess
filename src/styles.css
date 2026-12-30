@@ -179,6 +179,8 @@ footer a { color: var(--accent); }
   padding: 0;
   border: 0;
 }
+/* sám na posledním řádku: doprostřed (Martin na trůnu) */
+.choice:nth-of-type(3n + 1):last-of-type { grid-column: 2; }
 .choices legend { padding: 0; margin-bottom: 6px; }
 .choice {
   flex-direction: column;
