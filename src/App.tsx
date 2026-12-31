@@ -153,6 +153,10 @@ export function App() {
               language={preferences.language}
             />
           )}
+          {/* stále po ruce nad šachovnicí, po skončení partie zvýrazněné */}
+          <button type="button" className={over ? 'new-game over' : 'new-game'} onClick={() => newGame()}>
+            {t.newGame}
+          </button>
         </div>
         <Board
           chess={chess}
