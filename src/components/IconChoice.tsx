@@ -5,12 +5,13 @@ interface Props<T extends string | number> {
   options: { value: T; label: string; note?: string; icon: JSX.Element }[];
   value: T;
   onChange: (value: T) => void;
+  disabled?: boolean;
 }
 
 /** Skupina přepínačů zobrazených jako dlaždice s ikonkou. */
-export function IconChoice<T extends string | number>({ legend, options, value, onChange }: Props<T>) {
+export function IconChoice<T extends string | number>({ legend, options, value, onChange, disabled }: Props<T>) {
   return (
-    <fieldset className="choices">
+    <fieldset className="choices" disabled={disabled}>
       <legend>{legend}</legend>
       {options.map((option) => (
         <label key={option.value} className="choice">
