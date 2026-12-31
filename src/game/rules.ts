@@ -1,4 +1,4 @@
-import { Chess } from 'chess.js';
+import { Chess, type PieceSymbol } from 'chess.js';
 import type { Messages } from '../i18n';
 
 export type Color = 'w' | 'b';
@@ -14,6 +14,15 @@ export function movesFromPgn(pgn: string): string[] {
   const chess = new Chess();
   chess.loadPgn(pgn);
   return chess.history();
+}
+
+/** Figury, které každá strana soupeři sebrala, v pořadí braní. */
+export function capturedBy(chess: Chess): Record<Color, PieceSymbol[]> {
+  const taken: Record<Color, PieceSymbol[]> = { w: [], b: [] };
+  for (const move of chess.history({ verbose: true })) {
+    if (move.captured) taken[move.color].push(move.captured);
+  }
+  return taken;
 }
 
 export function status(chess: Chess): keyof Messages['status'] {

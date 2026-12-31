@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type JSX } from 'react';
+import { useEffect, useRef, useState, type JSX, type ReactNode } from 'react';
 import { remarkFor, type Remark } from '../game/comments';
 import { moodFor, type Mood } from '../game/mood';
 import { remarkText } from '../game/phrases';
@@ -18,10 +18,12 @@ interface Props {
   player: Color;
   moves: string[];
   language: Language;
+  /** Co soupeř sebral; zobrazí se pod ikonkou. */
+  children?: ReactNode;
 }
 
 /** Ikonka soupeře s bublinou, ve které komentuje partii. */
-export function OpponentTalk({ face, level, player, moves, language }: Props) {
+export function OpponentTalk({ face, level, player, moves, language, children }: Props) {
   const [remark, setRemark] = useState<Remark | null>(moves.length === 0 ? GREETING : null);
 
   const length = useRef(moves.length);
@@ -77,6 +79,7 @@ export function OpponentTalk({ face, level, player, moves, language }: Props) {
       <p className="bubble" aria-live="polite" hidden={!remark}>
         {remark && remarkText(remark, language)}
       </p>
+      {children}
     </div>
   );
 }

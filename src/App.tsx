@@ -2,12 +2,13 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { PieceSymbol, Square } from 'chess.js';
 import { Account } from './components/Account';
 import { Board } from './components/Board';
+import { Captured } from './components/Captured';
 import { IconChoice } from './components/IconChoice';
 import { OpponentTalk } from './components/OpponentTalk';
 import { computerIcon, levelFaces, levelIcons, playersIcon } from './components/icons';
 import { createStockfish, LEVELS, type Stockfish } from './engine/stockfish';
 import { DEFAULTS, loadLocal, saveLocal, type Preferences } from './game/preferences';
-import { movesFromPgn, replay, randomMove, result, status, undoCount, type Color } from './game/rules';
+import { capturedBy, movesFromPgn, replay, randomMove, result, status, undoCount, type Color } from './game/rules';
 
 import { messages } from './i18n';
 
@@ -112,6 +113,14 @@ export function App() {
   const bottom: Color = mode === 'computer' ? player : 'w';
   const orientation: Color = flipped ? (bottom === 'w' ? 'b' : 'w') : bottom;
 
+  const taken = capturedBy(chess);
+  const top: Color = orientation === 'w' ? 'b' : 'w';
+  // nahoře, co sebral soupeř nahoře; dole, co sebral hráč dole
+  const captured = (side: Color) => (
+    <Captured pieces={taken[side]} color={side === 'w' ? 'b' : 'w'} pieceSet={preferences.pieceSet} t={t} />
+  );
+  const talking = mode === 'computer' && !loaded;
+
   function pgn() {
     const game = replay(moves);
     const name = (color: Color) => {
@@ -144,20 +153,23 @@ export function App() {
       <div>
         <div className="title-row">
           <h1>MJWebChess</h1>
-          {mode === 'computer' && !loaded && (
+          {talking && (
             <OpponentTalk
               face={levelFaces[level]}
               level={level}
               player={player}
               moves={moves}
               language={preferences.language}
-            />
+            >
+              {captured(top)}
+            </OpponentTalk>
           )}
           {/* stále po ruce nad šachovnicí, po skončení partie zvýrazněné */}
           <button type="button" className={over ? 'new-game over' : 'new-game'} onClick={() => newGame()}>
             {t.newGame}
           </button>
         </div>
+        {!talking && captured(top)}
         <Board
           chess={chess}
           orientation={orientation}
@@ -167,6 +179,7 @@ export function App() {
           t={t}
           onMove={playMove}
         />
+        {captured(orientation)}
         <div className="status-row">
           <p className="status" role="status">
             {engineError ? t.engineError : t.status[status(chess)]}

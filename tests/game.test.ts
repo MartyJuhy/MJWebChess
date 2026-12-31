@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { LEVELS, Stockfish, type EngineWorker } from '../src/engine/stockfish';
-import { movesFromPgn, randomMove, replay, result, status, undoCount } from '../src/game/rules';
+import { capturedBy, movesFromPgn, randomMove, replay, result, status, undoCount } from '../src/game/rules';
 
 describe('pravidla', () => {
   it('pozná mat', () => {
@@ -70,5 +70,17 @@ describe('Stockfish klient', () => {
     expect(sent).toContain('position fen b');
     reply('bestmove b2b3');
     expect(await second).toBe('b2b3');
+  });
+});
+
+describe('sebrané figury', () => {
+  it('přiřadí je tomu, kdo bral, v pořadí braní', () => {
+    const chess = replay(['e4', 'd5', 'exd5', 'Qxd5', 'Nc3', 'Qxg2', 'Bxg2']);
+    expect(capturedBy(chess)).toEqual({ w: ['p', 'q'], b: ['p', 'p'] });
+  });
+
+  it('počítá i braní mimochodem', () => {
+    const chess = replay(['e4', 'a6', 'e5', 'd5', 'exd6']);
+    expect(capturedBy(chess)).toEqual({ w: ['p'], b: [] });
   });
 });
