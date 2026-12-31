@@ -29,6 +29,10 @@ export function App() {
   const [engineError, setEngineError] = useState(false);
   // "Zpět" jde jen jednou po tahu hráče, aby se nedalo vracet až na začátek.
   const [canUndo, setCanUndo] = useState(false);
+  // Po prvním tahu hráče nejde soupeře změnit, jinak by šlo rozehranou výhru "přepsat" na silnějšího.
+  const [locked, setLocked] = useState(false);
+  // Načtená partie nebyla celá odehraná proti zvolenému soupeři.
+  const [loaded, setLoaded] = useState(false);
   const engine = useRef<Stockfish | null>(null);
 
   const t = messages[preferences.language] ?? messages.cs;
@@ -81,6 +85,7 @@ export function App() {
     const move = replay(moves).move({ from, to, promotion });
     setMoves([...moves, move.san]);
     setCanUndo(true);
+    setLocked(true);
   }
 
   function undo() {
@@ -93,6 +98,8 @@ export function App() {
     setFlipped(false);
     setMoves([]);
     setCanUndo(false);
+    setLocked(false);
+    setLoaded(false);
   }
 
   function changeMode(next: Mode) {
@@ -107,8 +114,10 @@ export function App() {
 
   function pgn() {
     const game = replay(moves);
-    const name = (color: Color) =>
-      mode === 'computer' && color !== player ? `Stockfish (${t.levels[level]})` : t.player;
+    const name = (color: Color) => {
+      if (mode !== 'computer' || color === player) return t.player;
+      return loaded ? 'Stockfish' : `Stockfish (${t.levels[level]})`;
+    };
     game.setHeader('White', name('w'));
     game.setHeader('Black', name('b'));
     game.setHeader('Result', result(game));
@@ -135,7 +144,7 @@ export function App() {
       <div>
         <div className="title-row">
           <h1>MJWebChess</h1>
-          {mode === 'computer' && (
+          {mode === 'computer' && !loaded && (
             <OpponentTalk
               face={levelFaces[level]}
               level={level}
@@ -144,6 +153,10 @@ export function App() {
               language={preferences.language}
             />
           )}
+          {/* stále po ruce nad šachovnicí, po skončení partie zvýrazněné */}
+          <button type="button" className={over ? 'new-game over' : 'new-game'} onClick={() => newGame()}>
+            {t.newGame}
+          </button>
         </div>
         <Board
           chess={chess}
@@ -172,6 +185,7 @@ export function App() {
             legend={t.opponent}
             value={mode}
             onChange={changeMode}
+            disabled={locked}
             options={[
               { value: 'computer', label: t.computer, icon: computerIcon },
               { value: 'human', label: t.twoPlayers, icon: playersIcon },
@@ -183,6 +197,7 @@ export function App() {
                 legend={t.difficulty}
                 value={level}
                 onChange={setLevel}
+                disabled={locked}
                 options={LEVELS.map((_, i) => ({
                   value: i,
                   label: t.levels[i],
@@ -199,6 +214,7 @@ export function App() {
               </label>
             </>
           )}
+          {locked && <p className="hint">{t.opponentLocked}</p>}
           <div className="row">
             <button type="button" onClick={() => newGame()}>
               {t.newGame}
@@ -261,6 +277,8 @@ export function App() {
           onLoad={(saved) => {
             // Načtená partie se otevře v režimu dvou hráčů, aby do ní engine nezasáhl.
             changeMode('human');
+            setLocked(false);
+            setLoaded(true);
             setMoves(movesFromPgn(saved));
           }}
         />
