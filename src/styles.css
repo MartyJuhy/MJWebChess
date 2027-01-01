@@ -39,11 +39,13 @@ h1 { margin: 0; color: var(--accent); }
   flex-wrap: wrap;
   align-items: center;
   gap: 4px 16px;
-  width: min(92vw, 80vh, 640px);
+  width: min(92vw, 70vh, 640px);
   min-height: 60px;
   margin-bottom: 8px;
 }
-.talk { display: flex; flex: 1; min-width: 180px; align-items: center; gap: 12px; }
+.talk { display: flex; flex: 1; flex-wrap: wrap; min-width: 180px; align-items: center; gap: 4px 12px; }
+.talk .bubble { max-width: calc(100% - 68px); }
+.talk .captured { flex-basis: 100%; }
 .talk-icon svg { display: block; width: 56px; height: 56px; }
 .talk-icon.react { animation: pop 450ms ease-out; }
 @keyframes pop {
@@ -74,7 +76,7 @@ h1 { margin: 0; color: var(--accent); }
 }
 h2 { margin: 0 0 8px; font-size: 1rem; }
 
-.board-wrap { position: relative; width: min(92vw, 80vh, 640px); }
+.board-wrap { position: relative; width: min(92vw, 70vh, 640px); }
 .board {
   display: grid;
   grid-template: repeat(8, minmax(0, 1fr)) / repeat(8, minmax(0, 1fr));
@@ -148,12 +150,16 @@ h2 { margin: 0 0 8px; font-size: 1rem; }
 .promotion button { width: 15%; min-height: 56px; }
 .promotion button:last-child { width: auto; }
 
+.captured { width: min(92vw, 70vh, 640px); height: 26px; margin: 2px 0; }
+/* střední tón, aby byly vidět bílé i černé figury */
+.captured > div { display: inline-flex; flex-wrap: nowrap; max-width: 100%; padding: 2px 6px; border-radius: 6px; background: color-mix(in srgb, var(--dark) 75%, var(--light)); }
+.captured span { width: 22px; height: 22px; min-width: 0; }
 .status-row {
   display: flex;
   justify-content: space-between;
   align-items: center;
   gap: 12px;
-  width: min(92vw, 80vh, 640px);
+  width: min(92vw, 70vh, 640px);
 }
 .status { font-size: 1.1rem; min-height: 1.5em; }
 aside { width: min(92vw, 320px); display: flex; flex-direction: column; gap: 12px; }
